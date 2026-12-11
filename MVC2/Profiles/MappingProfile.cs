@@ -57,6 +57,10 @@ namespace MVC2.Profiles
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Members.Name))
                 .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Plans.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+             
         }
 
         private void MapTrainer()

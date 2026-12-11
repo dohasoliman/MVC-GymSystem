@@ -7,9 +7,12 @@ namespace MVC2.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
-        public MemberController(IMemberService memberService)
+        private readonly IAttachmentService _attachmentService;
+
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
@@ -101,6 +104,16 @@ namespace MVC2.Controllers
                 TempData["ErrorMessage"] = "Member deletion failed";
             }
             return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct = default)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+            var file = _attachmentService.GetFile(photo, "MembersPictures");
+            if (file is null) return NotFound();
+            return File(file.Value.Stream, file.Value.ContentType);
         }
     }
 }

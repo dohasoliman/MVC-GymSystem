@@ -13,5 +13,16 @@ namespace MVC2.Repositories.Classes
         {
             _dbContext = dbContext;
         }
+
+        public async Task<Member?> GetMemberWithCurrentMembership(int memberId, DateTime now, CancellationToken ct = default)
+        {
+           return await _dbContext.Members.AsNoTracking().Include(M => M.Plans.Where(MP => MP.EndDate > now).OrderBy(MP => MP.StartDate).Take(1))
+                .ThenInclude(MP => MP.Plans).FirstOrDefaultAsync(M => M.Id == memberId, ct);
+        }
+
+        public async Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AsNoTracking().Where(M => M.Id == memberId).Select(M => M.Photo).FirstOrDefaultAsync(ct);
+        }
     }
 }

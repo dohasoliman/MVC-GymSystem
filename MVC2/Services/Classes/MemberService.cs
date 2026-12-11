@@ -12,12 +12,14 @@ namespace MVC2.Services.Classes
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IMemberRepository memberRepository,IMembershipRepository membershipRepository,IMapper mapper)
+        public MemberService(IMemberRepository memberRepository,IMembershipRepository membershipRepository,IMapper mapper, IAttachmentService attachmentService)
         {
             _memberRepository = memberRepository;
             _membershipRepository = membershipRepository;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
@@ -25,9 +27,21 @@ namespace MVC2.Services.Classes
             if (await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone)) return false;
             if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email)) return false;
 
-            var member = _mapper.Map<Member>(createMember);
+            using var stream = createMember.PhotoFile.OpenReadStream();
+            var photo = await _attachmentService.UploadAsync(stream, createMember.PhotoFile.FileName, "MembersPhotos", ct);
 
-            return await _memberRepository.AddAsync(member) > 0;
+            if (string.IsNullOrEmpty(photo)) return false;
+
+            var member = _mapper.Map<Member>(createMember);
+            member.Photo = photo;
+
+            var result =  await _memberRepository.AddAsync(member) > 0;
+
+            if(result == false)
+            {
+                _attachmentService.Delete(member.Photo, "MembersPhotos");
+            }
+            return result;
         }
 
         public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
@@ -36,7 +50,12 @@ namespace MVC2.Services.Classes
             if (member is null) return false;
 
             if (await _membershipRepository.AnyAsync(M => M.MembersId == id && M.EndDate > DateTime.Now, ct)) return false;
-            return await _memberRepository.DeleteAsync(member,ct) > 0;
+            var result =  await _memberRepository.DeleteAsync(member,ct) > 0;
+            if(result && member.Photo is not null)
+            {
+                _attachmentService.Delete(member.Photo, "MembersPhotos");
+            }
+            return result;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMemebersAsync(CancellationToken ct = default)
@@ -50,12 +69,17 @@ namespace MVC2.Services.Classes
 
         public async Task<MemberDetailsViewModel?> GetMemberAsync(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.GetByIdAsync(id, ct);
+            var member = await _memberRepository.GetMemberWithCurrentMembership(id,DateTime.Now, ct);
             if (member is null) return null;
 
             var memberDetailsViewModel = _mapper.Map<MemberDetailsViewModel>(member);
 
             return memberDetailsViewModel;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _memberRepository.GetPhotoAsync(memberId, ct);
         }
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)

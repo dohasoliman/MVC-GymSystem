@@ -7,5 +7,6 @@ namespace MVC2.Repositories.Interfaces
     {
 
         Task<IEnumerable<Membership>> GetAllMembershipWithMemberAndPlansAsync(Expression<Func<Membership, bool>>? predicate = null,CancellationToken ct = default);
+        Task<DateTime?> GetLatestEndDateAsync (int memberId,DateTime now,CancellationToken ct = default);
     }
 }

@@ -32,6 +32,7 @@ namespace MVC2.Controllers
             if(planViewModel is null)
             {
                 TempData["ErrorMessage"] = " this plan cannot be updated";
+                return RedirectToAction("Index");
             }
             return View(planViewModel);
         }

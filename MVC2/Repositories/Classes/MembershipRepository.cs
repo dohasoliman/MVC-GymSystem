@@ -21,5 +21,10 @@ namespace MVC2.Repositories.Classes
                 await _dbContext.Memberships.AsNoTracking().Include(M => M.Members).Include(M => M.Plans).ToListAsync(ct)
                 : await _dbContext.Memberships.AsNoTracking().Include(M => M.Members).Include(M => M.Plans).Where(predicate).ToListAsync(ct);
         }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships.Where(M => M.MembersId == memberId && M.EndDate > now).MaxAsync(M => (DateTime?)M.EndDate, ct);
+        }
     }
 }
