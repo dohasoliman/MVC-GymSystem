@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MVC2.Contexts;
 using MVC2.DataSeeding;
+using MVC2.Entities.Identity;
 
 namespace MVC2
 {
@@ -18,6 +20,11 @@ namespace MVC2
 
             var folderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
             await GymDataSeeding.SeedAsync(dbContext, folderPath);
+
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            await IdentityDataSeeding.IdentitySeedAsync(userManager,roleManager);
             return app;
         }
     }

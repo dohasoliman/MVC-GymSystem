@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using MVC2.Entities;
+using MVC2.Entities.Enums;
 using MVC2.ViewModels.MembershipViews;
 using MVC2.ViewModels.MemberViews;
+using MVC2.ViewModels.SessionViews;
 using MVC2.ViewModels.TrainerViews;
 
 namespace MVC2.Profiles
@@ -13,6 +15,7 @@ namespace MVC2.Profiles
             MapMember();
             MapMembership();
             MapTrainer();
+            MapSession();
         }
 
         private void MapMember()
@@ -99,6 +102,31 @@ namespace MVC2.Profiles
                     dest.Speciality = src.Speciality;
                     dest.UpdatedAt = DateTime.Now;
                 });
+        }
+
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(D => D.Status, opt => opt.MapFrom(S =>
+                            DateTime.Now < S.StartDate
+                            ? SessionStatus.Upcoming
+                            : DateTime.Now <= S.EndDate
+                            ? SessionStatus.Ongoing
+                            : SessionStatus.Completed))
+                .ForMember(D => D.Duration, opt => opt.MapFrom(S => S.EndDate - S.StartDate))
+                .ForMember(D => D.TrainerName,opt => opt.MapFrom(S => S.Trainer.Name));
+
+            CreateMap<Session, SessionDetailsViewModel>()
+               .IncludeBase<Session, SessionViewModel>(); ;
+            CreateMap<SessionDetailsViewModel, Session>();
+
+            CreateMap<Trainer, TrainerSelectListViewModel>();
+            CreateMap<CreateSessionViewModel, Session>();
+            CreateMap<Session, EditSessionViewModel>();
+            CreateMap<EditSessionViewModel, Session>();
+
+
+
         }
     }
 }

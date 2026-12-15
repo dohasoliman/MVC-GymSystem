@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVC2.Services.Interfaces;
 using MVC2.ViewModels.MemberViews;
 using MVC2.ViewModels.TrainerViews;
 
 namespace MVC2.Controllers
 {
+    [Authorize(Roles ="SuperAdmin")]
     public class TrainerController : Controller
     {
         private readonly ITrainerService _trainerService;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MVC2.Contexts;
 using MVC2.Entities;
@@ -19,12 +20,14 @@ namespace MVC2.Controllers
         {
             _planService = planService;
         }
+        [Authorize]
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
             var planViewModels = await _planService.GetAllPlansAsync(ct);
             return View(planViewModels);
         }
 
+        [Authorize(Roles ="SuperAdmin")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
         {
@@ -40,6 +43,7 @@ namespace MVC2.Controllers
 
         [ValidateAntiForgeryToken]
         [HttpPost]
+        [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> Edit(int id,EditPlanViewModel plan,CancellationToken ct = default)
         {
             if (!ModelState.IsValid)
@@ -60,6 +64,8 @@ namespace MVC2.Controllers
             
         }
 
+        
+        [Authorize(Roles = "SuperAdmin")]
         [HttpPost]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
         {

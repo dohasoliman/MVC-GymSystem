@@ -66,5 +66,9 @@ namespace MVC2.Repositories.Classes
             }
         }
 
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate, CancellationToken ct = default)
+        {
+            return predicate is null ? await _dbContext.Set<TEntity>().CountAsync(ct) : await _dbContext.Set<TEntity>().CountAsync(predicate, ct);
+        }
     }
 }
